@@ -62,7 +62,7 @@ virtual_machines = {
     vm_size  = "Standard_B2pls_v2"
 
     admin_username = "azureuser"
-    admin_password = "azureqa@123"
+    admin_password = "azure***@***"
 
     resource_group_key         = "main"
     subnet_key                 = "web"
