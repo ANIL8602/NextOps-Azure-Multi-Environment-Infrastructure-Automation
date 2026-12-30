@@ -1,0 +1,285 @@
+trigger: none
+pr: none
+
+parameters:
+- name: environment
+  displayName: Select Environment
+  type: string
+  default: dev
+  values:
+  - dev
+  - qa
+  - prod
+
+variables:
+  terraformVersion: '1.17.3'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+
+# ==================================================
+# 1. INIT AND VALIDATE
+# ==================================================
+
+- stage: InitValidate
+  displayName: Terraform Init and Validate
+
+  jobs:
+  - job: Init
+    displayName: Initialize Terraform
+
+    steps:
+    - checkout: self
+
+    - task: Bash@3
+      displayName: Find Terraform Directory and Variables
+      inputs:
+        targetType: inline
+        script: |
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
+
+          echo "Checking Terraform directory: $DIR"
+
+          if [ ! -d "$DIR" ]; then
+            echo "ERROR: Terraform directory not found"
+            exit 1
+          fi
+
+          if ! find "$DIR" -maxdepth 1 -name "*.tf" | grep -q .; then
+            echo "ERROR: No Terraform files found"
+            exit 1
+          fi
+
+          echo "Terraform files:"
+          ls -la "$DIR"
+
+          echo "##vso[task.setvariable variable=terraformDirectory]$DIR"
+
+    - task: TerraformInstaller@1
+      displayName: Install Terraform
+      inputs:
+        terraformVersion: $(terraformVersion)
+
+    - task: TerraformTask@5
+      displayName: Terraform Init
+      inputs:
+        provider: azurerm
+        command: init
+        workingDirectory: $(terraformDirectory)
+        backendServiceArm: infra-service
+        backendAzureRmOverrideSubscriptionID: 'eeab5977-42c3-4d61-bd70-e59e9c421035'
+        backendAzureRmResourceGroupName: nextops-rg-infra
+        backendAzureRmStorageAccountName: nextopsinfra2133
+        backendAzureRmContainerName: nextops-${{ parameters.environment }}-container
+        backendAzureRmKey: terraform.tfstate
+
+    - task: TerraformTask@5
+      displayName: Terraform Validate
+      inputs:
+        provider: azurerm
+        command: validate
+        workingDirectory: $(terraformDirectory)
+
+
+# ==================================================
+# 2. TERRAFORM PLAN
+# ==================================================
+
+- stage: TerraformPlan
+  displayName: Terraform Plan
+  dependsOn: InitValidate
+
+  jobs:
+  - job: Plan
+    displayName: Generate Terraform Plan
+
+    steps:
+    - checkout: self
+
+    - task: Bash@3
+      displayName: Find Terraform Directory and Variables
+      inputs:
+        targetType: inline
+        script: |
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
+
+          echo "Checking Terraform directory: $DIR"
+
+          if [ ! -d "$DIR" ]; then
+            echo "ERROR: Terraform directory not found"
+            exit 1
+          fi
+
+          if ! find "$DIR" -maxdepth 1 -name "*.tf" | grep -q .; then
+            echo "ERROR: No Terraform files found"
+            exit 1
+          fi
+
+          echo "Terraform files:"
+          ls -la "$DIR"
+
+          echo "##vso[task.setvariable variable=terraformDirectory]$DIR"
+
+          # First check environment directory
+          TFVARS="$DIR/terraform.tfvars"
+
+          # If not found, check repository root
+          if [ ! -f "$TFVARS" ]; then
+            TFVARS="$(Build.SourcesDirectory)/terraform.tfvars"
+          fi
+
+          # Stop if variables file is missing
+          if [ ! -f "$TFVARS" ]; then
+            echo "ERROR: terraform.tfvars not found"
+            echo "Checked:"
+            echo "$DIR/terraform.tfvars"
+            echo "$(Build.SourcesDirectory)/terraform.tfvars"
+            echo "Available tfvars files:"
+            find "$(Build.SourcesDirectory)" -name "*.tfvars"
+            exit 1
+          fi
+
+          echo "Terraform directory: $DIR"
+          echo "Variables file: $TFVARS"
+
+          echo "##vso[task.setvariable variable=terraformDirectory]$DIR"
+          echo "##vso[task.setvariable variable=terraformVarFile]$TFVARS"
+
+    - task: TerraformInstaller@1
+      displayName: Install Terraform
+      inputs:
+        terraformVersion: $(terraformVersion)
+
+    - task: TerraformTask@5
+      displayName: Terraform Init
+      inputs:
+        provider: azurerm
+        command: init
+        workingDirectory: $(terraformDirectory)
+        backendServiceArm: infra-service
+        backendAzureRmOverrideSubscriptionID: 'eeab5977-42c3-4d61-bd70-e59e9c421035'
+        backendAzureRmResourceGroupName: nextops-rg-infra
+        backendAzureRmStorageAccountName: nextopsinfra2133
+        backendAzureRmContainerName: nextops-${{ parameters.environment }}-container
+        backendAzureRmKey: terraform.tfstate
+
+    - task: TerraformTask@5
+      displayName: Terraform Plan
+      inputs:
+        provider: azurerm
+        command: plan
+        workingDirectory: $(terraformDirectory)
+        environmentServiceNameAzureRM: infra-service
+        commandOptions: '-input=false -var-file="$(terraformVarFile)" -out="$(Build.ArtifactStagingDirectory)/tfplan"'
+
+    - task: PublishPipelineArtifact@1
+      displayName: Publish Terraform Plan
+      inputs:
+        targetPath: $(Build.ArtifactStagingDirectory)/tfplan
+        artifact: terraform-plan
+
+
+# ==================================================
+# 3. MANUAL APPROVAL
+# ==================================================
+
+- stage: ManualApproval
+  displayName: Manual Approval
+  dependsOn: TerraformPlan
+
+  jobs:
+  - job: Approval
+    displayName: Wait for Approval
+    pool: server
+    timeoutInMinutes: 1440
+
+    steps:
+    - task: ManualValidation@1
+      timeoutInMinutes: 1440
+      inputs:
+        notifyUsers: ''
+        instructions: |
+          Review the Terraform Plan artifact.
+
+          Check the planned infrastructure changes.
+
+          Approve to continue deployment.
+          Reject to stop deployment.
+        onTimeout: reject
+
+
+# ==================================================
+# 4. TERRAFORM APPLY
+# ==================================================
+
+- stage: TerraformApply
+  displayName: Terraform Apply
+  dependsOn: ManualApproval
+  condition: succeeded()
+
+  jobs:
+  - job: Apply
+    displayName: Apply Approved Terraform Plan
+
+    steps:
+    - checkout: self
+
+    - task: Bash@3
+      displayName: Find Terraform Directory
+      inputs:
+        targetType: inline
+        script: |
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
+
+          echo "Checking Terraform directory: $DIR"
+
+          if [ ! -d "$DIR" ]; then
+            echo "ERROR: Terraform directory not found"
+            exit 1
+          fi
+
+          if ! find "$DIR" -maxdepth 1 -name "*.tf" | grep -q .; then
+            echo "ERROR: No Terraform files found"
+            exit 1
+          fi
+
+          echo "Terraform files:"
+          ls -la "$DIR"
+
+          echo "##vso[task.setvariable variable=terraformDirectory]$DIR"
+
+    - task: TerraformInstaller@1
+      displayName: Install Terraform
+      inputs:
+        terraformVersion: $(terraformVersion)
+
+    - task: DownloadPipelineArtifact@2
+      displayName: Download Terraform Plan
+      inputs:
+        buildType: current
+        artifactName: terraform-plan
+        targetPath: $(Pipeline.Workspace)/terraform-plan
+
+    - task: TerraformTask@5
+      displayName: Terraform Init
+      inputs:
+        provider: azurerm
+        command: init
+        workingDirectory: $(terraformDirectory)
+        backendServiceArm: infra-service
+        backendAzureRmOverrideSubscriptionID: 'eeab5977-42c3-4d61-bd70-e59e9c421035'
+        backendAzureRmResourceGroupName: nextops-rg-infra
+        backendAzureRmStorageAccountName: nextopsinfra2133
+        backendAzureRmContainerName: nextops-${{ parameters.environment }}-container
+        backendAzureRmKey: terraform.tfstate
+
+    - task: TerraformTask@5
+      displayName: Terraform Apply Approved Plan
+      inputs:
+        provider: azurerm
+        command: apply
+        workingDirectory: $(terraformDirectory)
+        environmentServiceNameAzureRM: infra-service
+        commandOptions: '"$(Pipeline.Workspace)/terraform-plan/tfplan"' 

@@ -1,0 +1,14 @@
+
+output "resource_group_names" {
+  value = {
+    for key, rg in azurerm_resource_group.rg :
+    key => rg.name
+  }
+}
+
+output "resource_group_locations" {
+  value = {
+    for key, rg in azurerm_resource_group.rg :
+    key => rg.location
+  }
+}
