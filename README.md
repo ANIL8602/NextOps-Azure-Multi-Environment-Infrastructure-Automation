@@ -56,7 +56,6 @@ flowchart TD
 │   ├── modules/
 │   └── infra_pipeline.yml
 ├── NextOps-dashboard-main/
-│   └── NextOps-dashboard-main/ (dashboard project files)
 └── README.md
 ```
 
@@ -86,7 +85,7 @@ The YAML pipeline is designed with these stages:
 
 The pipeline is parameterized for `dev`, `qa`, and `prod`.
 
-The pipeline's Terraform working-directory paths have been aligned with the repository's `Anil_info/environment/<environment>` folder structure. Before running it, verify the Azure DevOps service connection and remote backend settings in your own project.
+> **Configuration check required:** The current YAML references `$(Build.SourcesDirectory)/environment/<environment>`, while the repository's environment folders are under `Anil_info/environment/<environment>`. Update the pipeline working-directory paths before running it from this repository. Also verify the Azure DevOps service connection and remote backend settings in your own project.
 
 ## Run Terraform locally
 

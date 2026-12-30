@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07152d"/><stop offset=".55" stop-color="#092b52"/><stop offset="1" stop-color="#03101f"/></linearGradient>
+ <linearGradient id="cyan" x2="1"><stop stop-color="#00c6ff"/><stop offset="1" stop-color="#4de3ff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="520" rx="28" fill="url(#bg)"/>
+<circle cx="1050" cy="70" r="190" fill="#0877b9" opacity=".12"/><circle cx="100" cy="500" r="210" fill="#00c6ff" opacity=".08"/>
+<path d="M0 350H1200" stroke="#00c6ff" stroke-opacity=".25"/>
+<g opacity=".45" fill="none" stroke="#3ddcff"><path d="M0 390L220 310 420 365 650 260 850 320 1200 210"/><path d="M0 415L220 335 420 390 650 285 850 345 1200 235"/></g>
+<text x="62" y="112" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="2">NEXT<tspan fill="#16cfff">OPS</tspan></text>
+<text x="66" y="157" fill="#bfeeff" font-family="Arial,sans-serif" font-size="27" font-weight="600">CLOUD INFRASTRUCTURE AUTOMATION</text>
+<text x="66" y="198" fill="#d9e8f5" font-family="Arial,sans-serif" font-size="18">Industrial Thermal Power Plant Telemetry &amp; Condition Monitoring</text>
+<g font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="middle">
+ <g transform="translate(65 250)"><rect width="150" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="75" y="36" fill="#fff">Microsoft Azure</text></g>
+ <g transform="translate(245 250)"><rect width="150" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="75" y="36" fill="#fff">Terraform</text></g>
+ <g transform="translate(425 250)"><rect width="150" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="75" y="36" fill="#fff">Azure DevOps</text></g>
+ <g transform="translate(605 250)"><rect width="150" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="75" y="36" fill="#fff">GitHub</text></g>
+ <g transform="translate(785 250)"><rect width="150" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="75" y="36" fill="#fff">Docker</text></g>
+ <g transform="translate(965 250)"><rect width="170" height="58" rx="14" fill="#0d3760" stroke="#16cfff"/><text x="85" y="36" fill="#fff">Kubernetes</text></g>
+</g>
+<g fill="none" stroke="url(#cyan)" stroke-width="3" filter="url(#glow)">
+ <path d="M140 330V375H1060V330"/><path d="M600 308V375"/>
+</g>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+ <text x="600" y="415" fill="#fff" font-size="28" font-weight="700">Automate • Deploy • Monitor • Scale</text>
+ <text x="600" y="454" fill="#9ddff3" font-size="18">Reusable IaC  |  Multi-environment deployments  |  CI/CD automation</text>
+</g>
+<rect x="1.5" y="1.5" width="1197" height="517" rx="27" fill="none" stroke="#19cfff" stroke-opacity=".7" stroke-width="3"/>
+</svg>

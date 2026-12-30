@@ -38,7 +38,7 @@ stages:
       inputs:
         targetType: inline
         script: |
-          DIR="$(Build.SourcesDirectory)/Anil_info/environment/${{ parameters.environment }}"
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
 
           echo "Checking Terraform directory: $DIR"
 
@@ -103,7 +103,7 @@ stages:
       inputs:
         targetType: inline
         script: |
-          DIR="$(Build.SourcesDirectory)/Anil_info/environment/${{ parameters.environment }}"
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
 
           echo "Checking Terraform directory: $DIR"
 
@@ -231,7 +231,7 @@ stages:
       inputs:
         targetType: inline
         script: |
-          DIR="$(Build.SourcesDirectory)/Anil_info/environment/${{ parameters.environment }}"
+          DIR="$(Build.SourcesDirectory)/environment/${{ parameters.environment }}"
 
           echo "Checking Terraform directory: $DIR"
 
