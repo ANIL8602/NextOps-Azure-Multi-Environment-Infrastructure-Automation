@@ -61,7 +61,7 @@ virtual_machines = {
     vm_size  = "Standard_F2as_v7"
 
     admin_username = "azureuser"
-    admin_password = "azuredev@123"
+    admin_password = "azure*****@******"
 
     resource_group_key         = "main"
     subnet_key                 = "web"
