@@ -61,7 +61,7 @@ virtual_machines = {
     vm_size                    = "Standard_B2ps_v2"
 
     admin_username             = "azureuser"
-    admin_password             = "azureprod@123"
+    admin_password             = "azure*****@******"
 
     resource_group_key         = "main"
     subnet_key                 = "web"
