@@ -1,3 +1,9 @@
+<div align="center">
+
+![NextOps Cloud Infrastructure Automation](assets/nextops-banner.svg)
+
+</div>
+
 # NextOps — Cloud Infrastructure Automation
 
 **Infrastructure as Code • Azure • Terraform • CI/CD**
