@@ -21,6 +21,8 @@ The repository brings together:
 
 ## Architecture
 
+![NextOps Azure cloud architecture](assets/nextops-architecture.svg)
+
 ```mermaid
 flowchart TD
     A[Developer] --> B[Git Repository]
@@ -91,7 +93,7 @@ The YAML pipeline is designed with these stages:
 
 The pipeline is parameterized for `dev`, `qa`, and `prod`.
 
-> **Configuration check required:** The current YAML references `$(Build.SourcesDirectory)/environment/<environment>`, while the repository's environment folders are under `Anil_info/environment/<environment>`. Update the pipeline working-directory paths before running it from this repository. Also verify the Azure DevOps service connection and remote backend settings in your own project.
+> **Before running:** Verify the Azure DevOps service connection, agent pool, and remote backend settings in your own project.
 
 ## Run Terraform locally
 
